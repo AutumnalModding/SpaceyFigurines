@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
@@ -41,18 +42,19 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @SuppressWarnings({"unused", "deprecation"})
-public class SpaceyFigurines implements ModInitializer, ClientModInitializer, PreLaunchEntrypoint {
+public class SpaceyFigurines implements ModInitializer, PreLaunchEntrypoint {
 	private static final LinkedHashSet<FigurineItem> FIGURINES = new LinkedHashSet<>();
 	static final LinkedHashMap<String, FigurineItem.FigurineData> UNREGISTERED = new LinkedHashMap<>();
 	public static ItemGroup FIGURINE_GROUP;
 
+	public static final String MOD_ID = "figurines";
 	public static final Logger LOGGER = LogManager.getLogger("Spacey Figurines");
 
 	@Override
 	public void onInitialize() {
 		UNREGISTERED.forEach((name, data) -> {
 			FigurineItem figurine = new FigurineItem(name, data);
-			Registry.register(Registries.ITEM, Identifier.of("figurines", name), figurine);
+			Registry.register(Registries.ITEM, Identifier.of(MOD_ID, name), figurine);
 			FIGURINES.add(figurine);
 		});
 
@@ -75,17 +77,6 @@ public class SpaceyFigurines implements ModInitializer, ClientModInitializer, Pr
 	}
 
 	@Override
-	public void onInitializeClient() {
-		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
-			if (stack.getItem() instanceof FigurineItem figurine) {
-				lines.add(Text.literal("Category: ").append(Text.literal(WordUtils.capitalize(figurine.category.name().toLowerCase(Locale.ROOT))).formatted(figurine.category.colour)));
-				lines.add(Text.literal("Number: ").append(Text.literal(Integer.toString(figurine.index)).formatted(Formatting.GRAY)));
-				lines.add(Text.literal("Description: ").append(Text.literal(figurine.description).formatted(Formatting.GRAY)));
-			}
-		});
-	}
-
-	@Override
 	@SuppressWarnings({"ResultOfMethodCallIgnored", "DataFlowIssue"})
 	public void onPreLaunch() {
 		try {
@@ -96,17 +87,8 @@ public class SpaceyFigurines implements ModInitializer, ClientModInitializer, Pr
 			Path.of("resourcepacks/figurines/assets/figurines/items").toFile().mkdirs();
 			Path.of("resourcepacks/figurines/assets/figurines/textures/item").toFile().mkdirs();
 			Path.of("resourcepacks/figurines/assets/figurines/models/item").toFile().mkdirs();
-			String PACK_METADATA = """
-					{
-					  "pack": {
-						"description": "Spacey Figurines dynamic resource pack",
-						"pack_format": 81
-					  }
-					}
-					""";
-			Files.writeString(Path.of("resourcepacks/figurines/pack.mcmeta"), PACK_METADATA);
-		} catch (IOException fatal) {
-			LOGGER.fatal("Failed to write dynamic reasource pack.");
+		} catch (InvalidPathException fatal) {
+			LOGGER.fatal("Failed to write dynamic resource pack.");
 			throw new RuntimeException(fatal);
 		}
 

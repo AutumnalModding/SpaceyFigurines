@@ -15,7 +15,7 @@
 			"xyz.lilyflower.figurines.SpaceyFigurines"
 		],
 		"client": [
-			"xyz.lilyflower.figurines.SpaceyFigurines"
+			"xyz.lilyflower.figurines.SpaceyFigurinesClient"
 		],
 		"preLaunch": [
 			"xyz.lilyflower.figurines.SpaceyFigurines"
